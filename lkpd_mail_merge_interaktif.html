@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LKPD Interaktif: Mail Merge</title>
+    <!-- Chosen Palette: Warm Focus (Amber-50 bg, Gray-800 text, Indigo-600 accent) -->
+    <!-- Application Structure Plan: Redesigned the linear LKPD into a 4-section SPA: 1. Info (Identitas, Tujuan, Alat), 2. Checklist (Langkah Kerja with interactive progress bar), 3. Submission (Hasil Kerja URL & Refleksi textareas), 4. Action (Finish modal). This task-oriented flow guides the student, provides interactive feedback (progress bar), and groups input (submission/reflection) logically, enhancing usability over a static document. -->
+    <!-- Visualization & Content Choices: LKPD Langkah Kerja -> Goal: Guide -> Viz: Interactive Checklist (HTML/JS) -> Interaction: Checkbox click updates progress bar -> Justification: Active tracking vs. passive reading. | LKPD Hasil Kerja -> Goal: Collect -> Viz: URL Input (HTML) -> Interaction: Paste link -> Justification: Modern submission, avoids file uploads. | LKPD Refleksi -> Goal: Collect -> Viz: Textareas (HTML) -> Interaction: Typing -> Justification: Standard for open-ended feedback. | Progress -> Goal: Engage -> Viz: HTML/CSS Bar -> Interaction: JS update -> Justification: Visual feedback. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        input:checked + span {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-gray-800">
+
+    <div class="container mx-auto max-w-4xl p-4 sm:p-8 my-10 bg-white shadow-2xl rounded-2xl">
+        
+        <header class="border-b-2 border-indigo-100 pb-4 mb-8">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-indigo-800">LKPD Interaktif: Mail Merge</h1>
+            <p class="mt-2 text-lg text-gray-600">Mata Pelajaran: Informatika – Kelas X</p>
+        </header>
+
+        <section id="informasi" class="mb-10">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">1. Informasi & Tujuan</h2>
+            <p class="text-gray-700 mb-6 leading-relaxed">Selamat datang di lembar kerja interaktif! Bagian ini berisi informasi dasar, tujuan pembelajaran, dan alat yang Anda perlukan untuk menyelesaikan proyek Mail Merge ini.</p>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-amber-50 p-5 rounded-lg border border-amber-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">A. Identitas Peserta Didik</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="nama" class="block text-sm font-medium text-gray-700">Nama</label>
+                            <input type="text" id="nama" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label for="kelas" class="block text-sm font-medium text-gray-700">Kelas</label>
+                            <input type="text" id="kelas" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-amber-50 p-5 rounded-lg border border-amber-200 row-span-2">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">B. Tujuan Pembelajaran</h3>
+                    <p class="text-gray-700 mb-5">Peserta didik mampu membuat surat undangan otomatis menggunakan fitur Mail Merge dengan menghubungkan Microsoft Word ke Microsoft Excel.</p>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">C. Alat dan Bahan</h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Komputer atau laptop</li>
+                        <li>Microsoft Word dan Excel</li>
+                        <li>Data siswa (Nama, Alamat, Kelas)</li>
+                        <li>Koneksi file antar aplikasi</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="prosedur" class="mb-10">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">2. Prosedur & Checklist</h2>
+            <p class="text-gray-700 mb-6 leading-relaxed">Ikuti langkah-langkah kerja berikut secara berurutan. Centang setiap langkah yang telah Anda selesaikan di komputer Anda. Progres Anda akan terekam pada bilah di bawah ini.</p>
+
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div id="checklist-container" class="space-y-3">
+                <label class="flex items-center p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition duration-200 cursor-pointer">
+                    <input type="checkbox" class="h-5 w-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <span class="ml-4 text-gray-700 font-medium">Buka Microsoft Excel dan buat tabel dengan kolom: Nama, Alamat, Kelas, Tanggal Undangan. Simpan file sebagai Data_Undangan.xlsx.</span>
+                </label>
+                <label class="flex items-center p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition duration-200 cursor-pointer">
+                    <input type="checkbox" class="h-5 w-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <span class="ml-4 text-gray-700 font-medium">Buka Microsoft Word dan buat surat undangan rapat orang tua murid.</span>
+                </label>
+                <label class="flex items-center p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition duration-200 cursor-pointer">
+                    <input type="checkbox" class="h-5 w-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <span class="ml-4 text-gray-700 font-medium">Pada tab Mailings → pilih Select Recipients → Use an Existing List, lalu pilih file Data_Undangan.xlsx.</span>
+                </label>
+                <label class="flex items-center p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition duration-200 cursor-pointer">
+                    <input type="checkbox" class="h-5 w-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <span class="ml-4 text-gray-700 font-medium">Sisipkan field Nama, Kelas, dan Tanggal menggunakan Insert Merge Field.</span>
+                </label>
+                <label class="flex items-center p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition duration-200 cursor-pointer">
+                    <input type="checkbox" class="h-5 w-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <span class="ml-4 text-gray-700 font-medium">Lakukan Preview Results untuk melihat hasil surat undangan.</span>
+                </label>
+                <label class="flex items-center p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition duration-200 cursor-pointer">
+                    <input type="checkbox" class="h-5 w-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <span class="ml-4 text-gray-700 font-medium">Simpan dokumen Word sebagai Undangan_Merge.docx.</span>
+                </label>
+                <label class="flex items-center p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-100 transition duration-200 cursor-pointer">
+                    <input type="checkbox" class="h-5 w-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <span class="ml-4 text-gray-700 font-medium">Cetak atau simpan hasil akhir Mail Merge dalam format PDF.</span>
+                </label>
+            </div>
+        </section>
+
+        <section id="pengumpulan" class="mb-10">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">3. Pengumpulan & Refleksi</h2>
+            <p class="text-gray-700 mb-6 leading-relaxed">Setelah menyelesaikan semua langkah, kumpulkan bukti kerja Anda dan luangkan waktu sejenak untuk merefleksikan proses yang telah Anda lakukan.</p>
+
+            <div class="space-y-6">
+                <div class="bg-amber-50 p-5 rounded-lg border border-amber-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">E. Hasil Kerja (Bukti)</h3>
+                    <p class="text-sm text-gray-600 mb-3">Ambil tangkapan layar (screenshot) dari hasil Mail Merge Anda. Unggah ke Google Drive/Imgur, lalu tempelkan (paste) tautan (link) yang dapat diakses publik di bawah ini.</p>
+                    <input type="url" id="hasil-kerja" placeholder="Tempelkan tautan bukti screenshot Anda di sini..." class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                
+                <div class="bg-gray-50 p-5 rounded-lg border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">F. Refleksi</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="refleksi1" class="block text-sm font-medium text-gray-700 mb-1">1. Apa manfaat menggunakan Mail Merge dalam pekerjaan kantor atau administrasi sekolah?</label>
+                            <textarea id="refleksi1" rows="3" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="refleksi2" class="block text-sm font-medium text-gray-700 mb-1">2. Bagian mana yang paling sulit dalam proses Mail Merge?</label>
+                            <textarea id="refleksi2" rows="3" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="refleksi3" class="block text-sm font-medium text-gray-700 mb-1">3. Apa yang harus diperhatikan agar hasil Mail Merge rapi dan akurat?</label>
+                            <textarea id="refleksi3" rows="3" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="aksi" class="mt-10 text-center">
+            <button id="finish-btn" class="px-10 py-3 bg-indigo-600 text-white text-lg font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition duration-200">
+                Selesaikan Pengerjaan
+            </button>
+        </section>
+
+    </div>
+
+    <div id="modal" class="hidden fixed inset-0 z-50 overflow-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center transform transition-all scale-95 opacity-0" id="modal-content">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                <span class="text-4xl">🎉</span>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-3">Kerja Bagus!</h3>
+            <p class="text-gray-600 mb-6">Anda telah menyelesaikan LKPD Interaktif. Pastikan Anda telah mengisi semua bagian refleksi dan menyertakan tautan bukti kerja Anda.</p>
+            <button id="close-modal-btn" class="w-full px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition duration-200">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const checklistItems = document.querySelectorAll('#checklist-container input[type="checkbox"]');
+            const progressBar = document.getElementById('progress-bar');
+            const totalSteps = checklistItems.length;
+
+            function updateProgress() {
+                let checkedCount = 0;
+                checklistItems.forEach(item => {
+                    if (item.checked) {
+                        checkedCount++;
+                    }
+                });
+                const percentage = totalSteps > 0 ? (checkedCount / totalSteps) * 100 : 0;
+                progressBar.style.width = percentage + '%';
+            }
+
+            checklistItems.forEach(item => {
+                item.addEventListener('change', updateProgress);
+            });
+
+            const finishBtn = document.getElementById('finish-btn');
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modal-content');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+
+            function openModal() {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                    modalContent.classList.add('scale-100', 'opacity-100');
+                }, 50);
+            }
+
+            function closeModal() {
+                modalContent.classList.add('scale-95', 'opacity-0');
+                modalContent.classList.remove('scale-100', 'opacity-100');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+
+            finishBtn.addEventListener('click', openModal);
+            closeModalBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
